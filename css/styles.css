@@ -71,3 +71,12 @@ label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 6px; 
 .modal { background: #fff; border-radius: 12px; padding: 26px; width: 440px; max-width: 92vw; }
 .modal h3 { font-size: 19px; margin-bottom: 10px; }
 .modal p { font-size: 14px; color: #44546A; margin-bottom: 20px; line-height: 1.4; }
+/* Ayuda */
+.help { width: 34px; height: 34px; border-radius: 50%; border: none; background: #F2A541; color: #1B2A41; font-weight: bold; font-size: 18px; cursor: pointer; }
+.msg.h { color: #6B7A90; }
+.help-panel { position: fixed; top: 0; right: 0; width: 340px; height: 100vh; background: #fff; box-shadow: -4px 0 16px rgba(0,0,0,.15); padding: 24px; z-index: 35; overflow-y: auto; }
+.help-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+.help-head h3 { font-size: 18px; }
+.help-panel ul { padding-left: 18px; }
+.help-panel li { font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
+.help-foot { font-size: 12.5px; color: #6B7A90; margin-top: 18px; }

@@ -14,6 +14,7 @@
       <a href="#panel" data-view="panel">Inicio</a>
       <a href="#empresas" data-view="empresas">Empresas</a>
       <a href="#oportunidad" data-view="oportunidad">Oportunidades</a>
+      <a href="#" id="navAyuda">Ayuda</a>
     </nav>
   </aside>
   <main class="main">
@@ -25,6 +26,7 @@
         <h1>Panel de seguimiento</h1>
         <div class="actions">
           <a class="btn" href="#oportunidad">+ Nueva oportunidad</a>
+          <button class="help" data-help="panel" title="Ayuda de esta pantalla">?</button>
         </div>
       </div>
       <div class="kpis" id="kpis"></div>
@@ -37,6 +39,7 @@
         <h1>Empresas</h1>
         <div class="actions">
           <button class="btn" id="btnNuevaEmpresa" type="button">+ Nueva empresa</button>
+          <button class="help" data-help="empresas" title="Ayuda de esta pantalla">?</button>
         </div>
       </div>
 
@@ -89,6 +92,7 @@
     <section id="view-oportunidad" class="view hidden">
       <div class="top">
         <h1>Nueva oportunidad</h1>
+        <div class="actions"><button class="help" data-help="oportunidad" title="Ayuda de esta pantalla">?</button></div>
       </div>
       <form id="formOp" class="card form narrow" novalidate>
         <div class="fg">
@@ -110,11 +114,13 @@
             <option>Ganada</option>
             <option>Perdida</option>
           </select>
+          <div class="msg h">Prospección → Propuesta → Negociación → Ganada / Perdida. Al marcarla como Ganada, la empresa pasa a Cliente.</div>
         </div>
         <div class="fg">
           <label for="opMonto">Monto estimado (MXN, opcional)</label>
           <input id="opMonto" class="field" autocomplete="off">
           <div class="msg e" data-for="opMonto"></div>
+          <div class="msg h">Solo números, sin signo de pesos. Ejemplo: 85000</div>
         </div>
         <div class="fg">
           <label for="opFecha">Fecha estimada de cierre</label>
@@ -138,6 +144,14 @@
         </div>
       </div>
     </div>
+    <aside class="help-panel hidden" id="ayuda" aria-labelledby="ayudaTitulo">
+      <div class="help-head">
+        <h3 id="ayudaTitulo">Ayuda</h3>
+        <button class="btn sec small" type="button" id="cerrarAyuda">Cerrar</button>
+      </div>
+      <div id="ayudaContenido"></div>
+      <p class="help-foot">Manual completo: <code>docs/SGM-DOC-ManualUsuario_v1.1.md</code></p>
+    </aside>
   </main>
 </div>
 

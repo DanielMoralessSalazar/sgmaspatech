@@ -206,4 +206,36 @@ $('formOp').addEventListener('submit', ev => {
   location.hash = '#panel';
 });
 
+/* ---------- Ayuda en contexto ---------- */
+const AYUDA = {
+  panel: ['Panel de seguimiento', [
+    'Los indicadores de arriba resumen empresas, oportunidades abiertas y el monto en negociación.',
+    'Cada columna es una etapa de venta. Las tarjetas muestran la empresa, la oportunidad y su monto.',
+    'Usa “+ Nueva oportunidad” para registrar un trato.'
+  ]],
+  empresas: ['Empresas', [
+    'Busca por nombre o ciudad y filtra por estatus con los controles de arriba de la tabla.',
+    '“+ Nueva empresa” abre el formulario. Nombre y ciudad son obligatorios.',
+    '“Eliminar” pide confirmación y también borra las oportunidades de esa empresa.'
+  ]],
+  oportunidad: ['Nueva oportunidad', [
+    'Elige la empresa y escribe un nombre que identifique el trato.',
+    'Etapas: Prospección → Propuesta → Negociación → Ganada / Perdida.',
+    'Si la marcas como Ganada, la empresa pasa automáticamente a Cliente.',
+    'El monto es opcional; escríbelo solo con números (85000).'
+  ]]
+};
+function abrirAyuda(vista) {
+  const [titulo, puntos] = AYUDA[vista] || AYUDA.panel;
+  $('ayudaTitulo').textContent = 'Ayuda · ' + titulo;
+  $('ayudaContenido').innerHTML = '<ul>' + puntos.map(p => `<li>${esc(p)}</li>`).join('') + '</ul>';
+  $('ayuda').classList.remove('hidden');
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-help]');
+  if (b) abrirAyuda(b.dataset.help);
+});
+$('navAyuda').addEventListener('click', ev => { ev.preventDefault(); abrirAyuda(vistaActual); });
+$('cerrarAyuda').addEventListener('click', () => $('ayuda').classList.add('hidden'));
+
 ruta();
