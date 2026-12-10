@@ -1,0 +1,53 @@
+/* SGMASPATECH · Prototipo de interfaz */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, sans-serif; background: #EEF2F6; color: #1B2A41; min-height: 100vh; }
+a { color: inherit; }
+.hidden { display: none !important; }
+
+/* Navegación superior */
+.topnav { background: #1B2A41; color: #fff; display: flex; gap: 26px; padding: 16px 26px; font-size: 15px; align-items: center; }
+.topnav b { color: #F2A541; margin-right: 20px; }
+.topnav a { text-decoration: none; color: #fff; }
+
+.main { flex: 1; padding: 26px 34px; position: relative; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.actions { display: flex; align-items: center; gap: 10px; }
+h1 { font-size: 26px; }
+
+.btn { display: inline-block; background: #2E8B8B; color: #fff; border: none; border-radius: 6px; padding: 10px 16px; font-size: 14px; font-weight: bold; cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.08); }
+.btn.sec { background: #fff; color: #1B2A41; border: 1px solid #C9D4E3; }
+.btn.red { background: #C0392B; color: #fff; }
+.btn.small { padding: 6px 12px; font-size: 13px; }
+
+.card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: #6B7A90; padding: 10px; border-bottom: 2px solid #E3E8EF; }
+td { padding: 11px 10px; border-bottom: 1px solid #EEF2F6; }
+.tag { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+.t1 { background: #DFF3F1; color: #1F6E6E; }
+.t2 { background: #FDEBD0; color: #9A5B00; }
+.t3 { background: #E8EAF6; color: #3949AB; }
+
+.kpis { display: flex; gap: 16px; margin-bottom: 16px; }
+.kpi { flex: 1; }
+.kpi small { color: #6B7A90; font-size: 13px; }
+.kpi b { display: block; font-size: 26px; margin-top: 6px; }
+.cols { display: flex; gap: 14px; }
+.stage { flex: 1; background: #fff; border-radius: 10px; padding: 12px; min-width: 0; }
+.stage h4 { font-size: 12px; color: #6B7A90; margin-bottom: 8px; }
+.deal { background: #EEF2F6; border-radius: 6px; padding: 9px; font-size: 13px; margin-bottom: 8px; font-weight: bold; }
+.deal span { display: block; font-weight: normal; color: #44546A; margin-top: 2px; }
+.deal i { display: block; font-style: normal; color: #2E8B8B; font-weight: bold; margin-top: 3px; }
+.vacio { font-size: 12px; color: #9AA6B8; }
+
+.form { margin-bottom: 16px; }
+.form.narrow { max-width: 640px; }
+.row { display: flex; gap: 16px; }
+.fg { flex: 1; margin-bottom: 14px; }
+label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 6px; }
+.field { border: 1px solid #C9D4E3; border-radius: 6px; padding: 10px 12px; font-size: 14px; background: #fff; width: 100%; font-family: inherit; color: #1B2A41; }
+.buttons { display: flex; gap: 10px; margin-top: 6px; }
+.buttons.right { justify-content: flex-end; }
+.banner { background: #F8D7DA; color: #842029; padding: 12px 14px; border-radius: 6px; font-size: 14px; margin-bottom: 12px; }
+

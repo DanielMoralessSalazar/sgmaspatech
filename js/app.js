@@ -1,0 +1,159 @@
+/* SGMASPATECH · Prototipo de interfaz
+   Los datos viven en el navegador (localStorage); no hay base de datos ni servidor. */
+
+const KEY_EMPRESAS = 'sgm_empresas';
+const KEY_OPS = 'sgm_oportunidades';
+const ETAPAS = ['Prospección', 'Propuesta', 'Negociación', 'Ganada', 'Perdida'];
+const TAG = { 'Prospecto': 't2', 'En negociación': 't3', 'Cliente': 't1' };
+
+const SEED_EMPRESAS = [
+  { id: 1, nombre: 'Constructora Del Valle', ciudad: 'Hermosillo', estatus: 'Prospecto' },
+  { id: 2, nombre: 'Ferretería El Pino', ciudad: 'Caborca', estatus: 'Cliente' },
+  { id: 3, nombre: 'Baterías del Norte', ciudad: 'Hermosillo', estatus: 'Prospecto' },
+  { id: 4, nombre: 'Logística Sonorense', ciudad: 'Cd. Obregón', estatus: 'En negociación' },
+  { id: 5, nombre: 'Agrícola San Pedro', ciudad: 'Navojoa', estatus: 'Cliente' },
+  { id: 6, nombre: 'Muebles Pitic', ciudad: 'Hermosillo', estatus: 'Prospecto' }
+];
+const SEED_OPS = [
+  { id: 1, empresaId: 3, nombre: 'Control de servicios a domicilio', etapa: 'Prospección', monto: 40000 },
+  { id: 2, empresaId: 6, nombre: 'Catálogo en línea', etapa: 'Prospección', monto: 25000 },
+  { id: 3, empresaId: 1, nombre: 'Sistema de cotizaciones', etapa: 'Propuesta', monto: 120000 },
+  { id: 4, empresaId: 2, nombre: 'Punto de venta', etapa: 'Propuesta', monto: 60000 },
+  { id: 5, empresaId: 4, nombre: 'Rastreo de unidades', etapa: 'Negociación', monto: 95000 },
+  { id: 6, empresaId: 5, nombre: 'Control de cosecha', etapa: 'Ganada', monto: 45000 }
+];
+
+function cargar(clave, semilla) {
+  try {
+    const v = JSON.parse(localStorage.getItem(clave));
+    if (Array.isArray(v)) return v;
+  } catch (e) { /* sin almacenamiento disponible */ }
+  return semilla.map(x => ({ ...x }));
+}
+function guardar() {
+  try {
+    localStorage.setItem(KEY_EMPRESAS, JSON.stringify(empresas));
+    localStorage.setItem(KEY_OPS, JSON.stringify(ops));
+  } catch (e) { /* sin almacenamiento disponible */ }
+}
+
+let empresas = cargar(KEY_EMPRESAS, SEED_EMPRESAS);
+let ops = cargar(KEY_OPS, SEED_OPS);
+let vistaActual = 'panel';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dinero = n => (typeof n === 'number' && isFinite(n)) ? '$' + n.toLocaleString('es-MX') + ' MXN' : '—';
+const nombreEmpresa = id => (empresas.find(e => e.id === id) || {}).nombre || '—';
+
+/* ---------- Navegación entre pantallas ---------- */
+function mostrar(vista) {
+  vistaActual = vista;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + vista));
+  if (vista === 'panel') renderPanel();
+  if (vista === 'empresas') renderEmpresas();
+  if (vista === 'oportunidad') prepararOportunidad();
+}
+function ruta() {
+  const v = (location.hash || '#panel').slice(1);
+  mostrar(['panel', 'empresas', 'oportunidad'].includes(v) ? v : 'panel');
+}
+window.addEventListener('hashchange', ruta);
+
+/* ---------- Pantalla 1: Panel ---------- */
+function renderPanel() {
+  const abiertas = ops.filter(o => !['Ganada', 'Perdida'].includes(o.etapa));
+  const monto = abiertas.reduce((s, o) => s + (typeof o.monto === 'number' && isFinite(o.monto) ? o.monto : 0), 0);
+  const clientes = empresas.filter(e => e.estatus === 'Cliente').length;
+  $('kpis').innerHTML = [
+    ['Empresas registradas', empresas.length],
+    ['Oportunidades abiertas', abiertas.length],
+    ['Monto en negociación', dinero(monto)],
+    ['Clientes', clientes]
+  ].map(([t, v]) => `<div class="card kpi"><small>${t}</small><b>${v}</b></div>`).join('');
+
+  $('kanban').innerHTML = ETAPAS.map(etapa => {
+    const lista = ops.filter(o => o.etapa === etapa);
+    const tarjetas = lista.map(o => `<div class="deal">${esc(nombreEmpresa(o.empresaId))}<span>${esc(o.nombre)}</span><i>${dinero(o.monto)}</i></div>`).join('');
+    return `<div class="stage"><h4>${etapa.toUpperCase()} (${lista.length})</h4>${tarjetas || '<p class="vacio">Sin oportunidades</p>'}</div>`;
+  }).join('');
+}
+
+/* ---------- Pantalla 2: Empresas ---------- */
+function renderEmpresas() {
+  let lista = empresas;
+  $('tblEmpresas').innerHTML = lista.map(e => `
+    <tr>
+      <td><b>${esc(e.nombre)}</b></td>
+      <td>${esc(e.ciudad)}</td>
+      <td><span class="tag ${TAG[e.estatus] || 't2'}">${esc(e.estatus)}</span></td>
+      <td>${ops.filter(o => o.empresaId === e.id).length}</td>
+      <td><button class="btn red small" data-borrar="${e.id}">Borrar</button></td>
+    </tr>`).join('');
+}
+
+$('btnNuevaEmpresa').addEventListener('click', () => {
+  $('formEmpresa').classList.remove('hidden');
+  $('empNombre').focus();
+});
+$('btnCancelarEmpresa').addEventListener('click', () => {
+  $('formEmpresa').reset();
+  $('formEmpresa').classList.add('hidden');
+});
+
+$('tblEmpresas').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-borrar]');
+  if (!b) return;
+  eliminarEmpresa(Number(b.dataset.borrar));
+});
+
+function eliminarEmpresa(id) {
+  empresas = empresas.filter(e => e.id !== id);
+  ops = ops.filter(o => o.empresaId !== id);
+  guardar();
+  renderEmpresas();
+}
+
+/* Validación: si falta un campo obligatorio, muestra un aviso general. */
+function validar(campos, avisoId) {
+  const ok = campos.every(id => $(id).value.trim() !== '');
+  $(avisoId).classList.toggle('hidden', ok);
+  return ok;
+}
+
+$('formEmpresa').addEventListener('submit', ev => {
+  ev.preventDefault();
+  if (!validar(['empNombre', 'empCiudad'], 'errEmpresa')) return;
+  const nombre = $('empNombre').value.trim();
+  empresas.push({ id: Date.now(), nombre, ciudad: $('empCiudad').value.trim(), estatus: $('empEstatus').value });
+  guardar();
+  $('formEmpresa').reset();
+  $('formEmpresa').classList.add('hidden');
+  renderEmpresas();
+});
+
+
+/* ---------- Pantalla 3: Nueva oportunidad ---------- */
+function prepararOportunidad() {
+  $('opEmpresa').innerHTML = '<option value="">Seleccione…</option>' +
+    empresas.map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('');
+}
+
+$('formOp').addEventListener('submit', ev => {
+  ev.preventDefault();
+  if (!validar(['opEmpresa', 'opNombre'], 'errOp')) return;
+  const monto = parseFloat($('opMonto').value);
+  const nombre = $('opNombre').value.trim();
+  const empresaId = Number($('opEmpresa').value);
+  const etapa = $('opEtapa').value;
+  ops.push({ id: Date.now(), empresaId, nombre, etapa, monto, fecha: $('opFecha').value });
+  if (etapa === 'Ganada') {
+    const e = empresas.find(x => x.id === empresaId);
+    if (e) e.estatus = 'Cliente';
+  }
+  guardar();
+  $('formOp').reset();
+  location.hash = '#panel';
+});
+
+ruta();

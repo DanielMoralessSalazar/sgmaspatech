@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SGMASPATECH · Prototipo</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="topnav">
+  <b>SGMASPATECH</b>
+  <a href="#panel">Inicio</a>
+  <a href="#empresas">Empresas</a>
+  <a href="#oportunidad">Oportunidades</a>
+</header>
+<main class="main solo">
+
+    <!-- ===== Pantalla 1: Panel ===== -->
+    <section id="view-panel" class="view">
+      <div class="top">
+        <h1>Panel de seguimiento</h1>
+        <div class="actions">
+          <a class="btn" href="#oportunidad">+ Nueva oportunidad</a>
+        </div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="cols" id="kanban"></div>
+    </section>
+
+    <!-- ===== Pantalla 2: Empresas ===== -->
+    <section id="view-empresas" class="view hidden">
+      <div class="top">
+        <h1>Empresas</h1>
+        <div class="actions">
+          <button class="btn" id="btnNuevaEmpresa" type="button">+ Nueva empresa</button>
+        </div>
+      </div>
+
+      <form id="formEmpresa" class="card form hidden" novalidate>
+        <div class="banner hidden" id="errEmpresa">Error: el formulario no es válido.</div>
+        <div class="row">
+          <div class="fg">
+            <label for="empNombre">Nombre *</label>
+            <input id="empNombre" class="field" autocomplete="off">
+          </div>
+          <div class="fg">
+            <label for="empCiudad">Ciudad *</label>
+            <input id="empCiudad" class="field" autocomplete="off">
+          </div>
+          <div class="fg">
+            <label for="empEstatus">Estatus</label>
+            <select id="empEstatus" class="field">
+              <option>Prospecto</option>
+              <option>En negociación</option>
+              <option>Cliente</option>
+            </select>
+          </div>
+        </div>
+        <div class="buttons">
+          <button class="btn" type="submit">Guardar</button>
+          <button class="btn sec" type="button" id="btnCancelarEmpresa">Cancelar</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <table>
+          <thead><tr><th>Empresa</th><th>Ciudad</th><th>Estatus</th><th>Oportunidades</th><th>Acciones</th></tr></thead>
+          <tbody id="tblEmpresas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== Pantalla 3: Nueva oportunidad ===== -->
+    <section id="view-oportunidad" class="view hidden">
+      <div class="top">
+        <h1>Nueva oportunidad</h1>
+      </div>
+      <div class="banner hidden" id="errOp">Error: el formulario no es válido.</div>
+      <form id="formOp" class="card form narrow" novalidate>
+        <div class="fg">
+          <label for="opEmpresa">Empresa *</label>
+          <select id="opEmpresa" class="field"></select>
+        </div>
+        <div class="fg">
+          <label for="opNombre">Nombre de la oportunidad *</label>
+          <input id="opNombre" class="field" autocomplete="off">
+        </div>
+        <div class="fg">
+          <label for="opEtapa">Etapa *</label>
+          <select id="opEtapa" class="field">
+            <option>Prospección</option>
+            <option>Propuesta</option>
+            <option>Negociación</option>
+            <option>Ganada</option>
+            <option>Perdida</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="opMonto">Monto estimado (MXN, opcional)</label>
+          <input id="opMonto" class="field" autocomplete="off">
+        </div>
+        <div class="fg">
+          <label for="opFecha">Fecha estimada de cierre</label>
+          <input id="opFecha" class="field" placeholder="dd/mm/aaaa" autocomplete="off">
+        </div>
+        <div class="buttons">
+          <button class="btn" type="submit">Guardar oportunidad</button>
+          <a class="btn sec" href="#panel">Cancelar</a>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+<script src="js/app.js"></script>
+</body>
+</html>
