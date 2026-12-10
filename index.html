@@ -37,15 +37,16 @@
       </div>
 
       <form id="formEmpresa" class="card form hidden" novalidate>
-        <div class="banner hidden" id="errEmpresa">Error: el formulario no es válido.</div>
         <div class="row">
           <div class="fg">
             <label for="empNombre">Nombre *</label>
             <input id="empNombre" class="field" autocomplete="off">
+            <div class="msg e" data-for="empNombre"></div>
           </div>
           <div class="fg">
             <label for="empCiudad">Ciudad *</label>
             <input id="empCiudad" class="field" autocomplete="off">
+            <div class="msg e" data-for="empCiudad"></div>
           </div>
           <div class="fg">
             <label for="empEstatus">Estatus</label>
@@ -75,15 +76,16 @@
       <div class="top">
         <h1>Nueva oportunidad</h1>
       </div>
-      <div class="banner hidden" id="errOp">Error: el formulario no es válido.</div>
       <form id="formOp" class="card form narrow" novalidate>
         <div class="fg">
           <label for="opEmpresa">Empresa *</label>
           <select id="opEmpresa" class="field"></select>
+          <div class="msg e" data-for="opEmpresa"></div>
         </div>
         <div class="fg">
           <label for="opNombre">Nombre de la oportunidad *</label>
           <input id="opNombre" class="field" autocomplete="off">
+          <div class="msg e" data-for="opNombre"></div>
         </div>
         <div class="fg">
           <label for="opEtapa">Etapa *</label>
@@ -98,10 +100,11 @@
         <div class="fg">
           <label for="opMonto">Monto estimado (MXN, opcional)</label>
           <input id="opMonto" class="field" autocomplete="off">
+          <div class="msg e" data-for="opMonto"></div>
         </div>
         <div class="fg">
           <label for="opFecha">Fecha estimada de cierre</label>
-          <input id="opFecha" class="field" placeholder="dd/mm/aaaa" autocomplete="off">
+          <input id="opFecha" class="field" type="date">
         </div>
         <div class="buttons">
           <button class="btn" type="submit">Guardar oportunidad</button>
@@ -110,6 +113,7 @@
       </form>
     </section>
 
+    <div class="toast hidden" id="toast" role="status"></div>
   </main>
 
 <script src="js/app.js"></script>

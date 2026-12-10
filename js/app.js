@@ -112,24 +112,36 @@ function eliminarEmpresa(id) {
   ops = ops.filter(o => o.empresaId !== id);
   guardar();
   renderEmpresas();
+  aviso('Empresa eliminada');
 }
 
-/* Validación: si falta un campo obligatorio, muestra un aviso general. */
-function validar(campos, avisoId) {
-  const ok = campos.every(id => $(id).value.trim() !== '');
-  $(avisoId).classList.toggle('hidden', ok);
-  return ok;
+/* Validación por campo: marca el campo y explica qué corregir. */
+function error(id, mensaje) {
+  $(id).classList.toggle('err', !!mensaje);
+  const m = document.querySelector('.msg.e[data-for="' + id + '"]');
+  if (m) m.textContent = mensaje || '';
+  return !mensaje;
+}
+function aviso(texto) {
+  const t = $('toast');
+  t.textContent = '✔ ' + texto;
+  t.classList.remove('hidden');
+  clearTimeout(aviso.timer);
+  aviso.timer = setTimeout(() => t.classList.add('hidden'), 3000);
 }
 
 $('formEmpresa').addEventListener('submit', ev => {
   ev.preventDefault();
-  if (!validar(['empNombre', 'empCiudad'], 'errEmpresa')) return;
+  let ok = error('empNombre', $('empNombre').value.trim() ? '' : 'Escribe el nombre de la empresa.');
+  ok = error('empCiudad', $('empCiudad').value.trim() ? '' : 'Escribe la ciudad donde se ubica.') && ok;
+  if (!ok) return;
   const nombre = $('empNombre').value.trim();
   empresas.push({ id: Date.now(), nombre, ciudad: $('empCiudad').value.trim(), estatus: $('empEstatus').value });
   guardar();
   $('formEmpresa').reset();
   $('formEmpresa').classList.add('hidden');
   renderEmpresas();
+  aviso('Empresa “' + nombre + '” guardada correctamente');
 });
 
 
@@ -141,8 +153,12 @@ function prepararOportunidad() {
 
 $('formOp').addEventListener('submit', ev => {
   ev.preventDefault();
-  if (!validar(['opEmpresa', 'opNombre'], 'errOp')) return;
-  const monto = parseFloat($('opMonto').value);
+  const montoTxt = $('opMonto').value.trim().replace(/[$,\s]/g, '');
+  let ok = error('opEmpresa', $('opEmpresa').value ? '' : 'Selecciona la empresa a la que pertenece la oportunidad.');
+  ok = error('opNombre', $('opNombre').value.trim() ? '' : 'Escribe un nombre para identificar la oportunidad.') && ok;
+  ok = error('opMonto', (montoTxt === '' || /^\d+(\.\d{1,2})?$/.test(montoTxt)) ? '' : 'Escribe solo números, por ejemplo 85000.') && ok;
+  if (!ok) return;
+  const monto = montoTxt === '' ? null : Number(montoTxt);
   const nombre = $('opNombre').value.trim();
   const empresaId = Number($('opEmpresa').value);
   const etapa = $('opEtapa').value;
@@ -153,6 +169,7 @@ $('formOp').addEventListener('submit', ev => {
   }
   guardar();
   $('formOp').reset();
+  aviso('Oportunidad “' + nombre + '” guardada correctamente');
   location.hash = '#panel';
 });
 
