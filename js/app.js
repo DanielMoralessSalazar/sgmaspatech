@@ -50,6 +50,9 @@ const nombreEmpresa = id => (empresas.find(e => e.id === id) || {}).nombre || '�
 function mostrar(vista) {
   vistaActual = vista;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + vista));
+  document.querySelectorAll('#nav a[data-view]').forEach(a => a.classList.toggle('on', a.dataset.view === vista));
+  const rutas = { panel: 'Inicio', empresas: 'Inicio › Empresas', oportunidad: 'Inicio › Oportunidades › Nueva' };
+  $('crumb').textContent = rutas[vista];
   if (vista === 'panel') renderPanel();
   if (vista === 'empresas') renderEmpresas();
   if (vista === 'oportunidad') prepararOportunidad();
@@ -82,14 +85,18 @@ function renderPanel() {
 /* ---------- Pantalla 2: Empresas ---------- */
 function renderEmpresas() {
   let lista = empresas;
+  const q = $('q').value.trim().toLowerCase();
+  const f = $('fEstatus').value;
+  lista = lista.filter(e => (!q || (e.nombre + ' ' + e.ciudad).toLowerCase().includes(q)) && (!f || e.estatus === f));
   $('tblEmpresas').innerHTML = lista.map(e => `
     <tr>
       <td><b>${esc(e.nombre)}</b></td>
       <td>${esc(e.ciudad)}</td>
       <td><span class="tag ${TAG[e.estatus] || 't2'}">${esc(e.estatus)}</span></td>
       <td>${ops.filter(o => o.empresaId === e.id).length}</td>
-      <td><button class="btn red small" data-borrar="${e.id}">Borrar</button></td>
+      <td><button class="btn sec small" data-borrar="${e.id}">Eliminar</button></td>
     </tr>`).join('');
+  $('sinResultados').classList.toggle('hidden', lista.length > 0);
 }
 
 $('btnNuevaEmpresa').addEventListener('click', () => {
@@ -104,7 +111,7 @@ $('btnCancelarEmpresa').addEventListener('click', () => {
 $('tblEmpresas').addEventListener('click', ev => {
   const b = ev.target.closest('[data-borrar]');
   if (!b) return;
-  eliminarEmpresa(Number(b.dataset.borrar));
+  pedirConfirmacion(Number(b.dataset.borrar));
 });
 
 function eliminarEmpresa(id) {
@@ -112,26 +119,64 @@ function eliminarEmpresa(id) {
   ops = ops.filter(o => o.empresaId !== id);
   guardar();
   renderEmpresas();
+  aviso('Empresa eliminada');
 }
 
-/* Validación: si falta un campo obligatorio, muestra un aviso general. */
-function validar(campos, avisoId) {
-  const ok = campos.every(id => $(id).value.trim() !== '');
-  $(avisoId).classList.toggle('hidden', ok);
-  return ok;
+/* Validación por campo: marca el campo y explica qué corregir. */
+function error(id, mensaje) {
+  $(id).classList.toggle('err', !!mensaje);
+  const m = document.querySelector('.msg.e[data-for="' + id + '"]');
+  if (m) m.textContent = mensaje || '';
+  return !mensaje;
+}
+function aviso(texto) {
+  const t = $('toast');
+  t.textContent = '✔ ' + texto;
+  t.classList.remove('hidden');
+  clearTimeout(aviso.timer);
+  aviso.timer = setTimeout(() => t.classList.add('hidden'), 3000);
 }
 
 $('formEmpresa').addEventListener('submit', ev => {
   ev.preventDefault();
-  if (!validar(['empNombre', 'empCiudad'], 'errEmpresa')) return;
+  let ok = error('empNombre', $('empNombre').value.trim() ? '' : 'Escribe el nombre de la empresa.');
+  ok = error('empCiudad', $('empCiudad').value.trim() ? '' : 'Escribe la ciudad donde se ubica.') && ok;
+  if (!ok) return;
   const nombre = $('empNombre').value.trim();
   empresas.push({ id: Date.now(), nombre, ciudad: $('empCiudad').value.trim(), estatus: $('empEstatus').value });
   guardar();
   $('formEmpresa').reset();
   $('formEmpresa').classList.add('hidden');
   renderEmpresas();
+  aviso('Empresa “' + nombre + '” guardada correctamente');
 });
 
+$('q').addEventListener('input', renderEmpresas);
+$('fEstatus').addEventListener('change', renderEmpresas);
+
+/* Confirmación antes de eliminar */
+let porEliminar = null;
+function pedirConfirmacion(id) {
+  const e = empresas.find(x => x.id === id);
+  if (!e) return;
+  const n = ops.filter(o => o.empresaId === id).length;
+  porEliminar = id;
+  $('modalTitulo').textContent = '¿Eliminar “' + e.nombre + '”?';
+  $('modalTexto').textContent = (n ? 'También se eliminarán sus ' + n + ' oportunidad(es). ' : '') + 'Esta acción no se puede deshacer.';
+  $('modal').classList.remove('hidden');
+  $('modalCancelar').focus();
+}
+function cerrarModal() {
+  porEliminar = null;
+  $('modal').classList.add('hidden');
+}
+$('modalCancelar').addEventListener('click', cerrarModal);
+$('modalConfirmar').addEventListener('click', () => {
+  const id = porEliminar;
+  cerrarModal();
+  if (id !== null) eliminarEmpresa(id);
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarModal(); });
 
 /* ---------- Pantalla 3: Nueva oportunidad ---------- */
 function prepararOportunidad() {
@@ -141,8 +186,12 @@ function prepararOportunidad() {
 
 $('formOp').addEventListener('submit', ev => {
   ev.preventDefault();
-  if (!validar(['opEmpresa', 'opNombre'], 'errOp')) return;
-  const monto = parseFloat($('opMonto').value);
+  const montoTxt = $('opMonto').value.trim().replace(/[$,\s]/g, '');
+  let ok = error('opEmpresa', $('opEmpresa').value ? '' : 'Selecciona la empresa a la que pertenece la oportunidad.');
+  ok = error('opNombre', $('opNombre').value.trim() ? '' : 'Escribe un nombre para identificar la oportunidad.') && ok;
+  ok = error('opMonto', (montoTxt === '' || /^\d+(\.\d{1,2})?$/.test(montoTxt)) ? '' : 'Escribe solo números, por ejemplo 85000.') && ok;
+  if (!ok) return;
+  const monto = montoTxt === '' ? null : Number(montoTxt);
   const nombre = $('opNombre').value.trim();
   const empresaId = Number($('opEmpresa').value);
   const etapa = $('opEtapa').value;
@@ -153,7 +202,40 @@ $('formOp').addEventListener('submit', ev => {
   }
   guardar();
   $('formOp').reset();
+  aviso('Oportunidad “' + nombre + '” guardada correctamente');
   location.hash = '#panel';
 });
+
+/* ---------- Ayuda en contexto ---------- */
+const AYUDA = {
+  panel: ['Panel de seguimiento', [
+    'Los indicadores de arriba resumen empresas, oportunidades abiertas y el monto en negociación.',
+    'Cada columna es una etapa de venta. Las tarjetas muestran la empresa, la oportunidad y su monto.',
+    'Usa “+ Nueva oportunidad” para registrar un trato.'
+  ]],
+  empresas: ['Empresas', [
+    'Busca por nombre o ciudad y filtra por estatus con los controles de arriba de la tabla.',
+    '“+ Nueva empresa” abre el formulario. Nombre y ciudad son obligatorios.',
+    '“Eliminar” pide confirmación y también borra las oportunidades de esa empresa.'
+  ]],
+  oportunidad: ['Nueva oportunidad', [
+    'Elige la empresa y escribe un nombre que identifique el trato.',
+    'Etapas: Prospección → Propuesta → Negociación → Ganada / Perdida.',
+    'Si la marcas como Ganada, la empresa pasa automáticamente a Cliente.',
+    'El monto es opcional; escríbelo solo con números (85000).'
+  ]]
+};
+function abrirAyuda(vista) {
+  const [titulo, puntos] = AYUDA[vista] || AYUDA.panel;
+  $('ayudaTitulo').textContent = 'Ayuda · ' + titulo;
+  $('ayudaContenido').innerHTML = '<ul>' + puntos.map(p => `<li>${esc(p)}</li>`).join('') + '</ul>';
+  $('ayuda').classList.remove('hidden');
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-help]');
+  if (b) abrirAyuda(b.dataset.help);
+});
+$('navAyuda').addEventListener('click', ev => { ev.preventDefault(); abrirAyuda(vistaActual); });
+$('cerrarAyuda').addEventListener('click', () => $('ayuda').classList.add('hidden'));
 
 ruta();

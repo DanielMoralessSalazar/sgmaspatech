@@ -38,3 +38,8 @@ docs/             Objetos de configuración (requisitos, diseño, pruebas, manua
 ## Versiones
 
 - **v1.0** — Prototipo inicial: panel, empresas y nueva oportunidad.
+- **v1.1** — Mejoras de interfaz a partir de la evaluación del cliente:
+  - Mensajes de error junto a cada campo y avisos de confirmación al guardar (#1).
+  - Diálogo de confirmación antes de eliminar una empresa (#1).
+  - Menú lateral con sección activa, ruta de navegación, buscador y filtros (#2).
+  - Botón de ayuda “?” en cada pantalla, textos guía y manual de usuario v1.1 (#2).
