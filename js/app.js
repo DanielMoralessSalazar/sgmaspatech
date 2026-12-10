@@ -50,6 +50,9 @@ const nombreEmpresa = id => (empresas.find(e => e.id === id) || {}).nombre || '�
 function mostrar(vista) {
   vistaActual = vista;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + vista));
+  document.querySelectorAll('#nav a[data-view]').forEach(a => a.classList.toggle('on', a.dataset.view === vista));
+  const rutas = { panel: 'Inicio', empresas: 'Inicio › Empresas', oportunidad: 'Inicio › Oportunidades › Nueva' };
+  $('crumb').textContent = rutas[vista];
   if (vista === 'panel') renderPanel();
   if (vista === 'empresas') renderEmpresas();
   if (vista === 'oportunidad') prepararOportunidad();
@@ -82,6 +85,9 @@ function renderPanel() {
 /* ---------- Pantalla 2: Empresas ---------- */
 function renderEmpresas() {
   let lista = empresas;
+  const q = $('q').value.trim().toLowerCase();
+  const f = $('fEstatus').value;
+  lista = lista.filter(e => (!q || (e.nombre + ' ' + e.ciudad).toLowerCase().includes(q)) && (!f || e.estatus === f));
   $('tblEmpresas').innerHTML = lista.map(e => `
     <tr>
       <td><b>${esc(e.nombre)}</b></td>
@@ -90,6 +96,7 @@ function renderEmpresas() {
       <td>${ops.filter(o => o.empresaId === e.id).length}</td>
       <td><button class="btn sec small" data-borrar="${e.id}">Eliminar</button></td>
     </tr>`).join('');
+  $('sinResultados').classList.toggle('hidden', lista.length > 0);
 }
 
 $('btnNuevaEmpresa').addEventListener('click', () => {
@@ -144,6 +151,8 @@ $('formEmpresa').addEventListener('submit', ev => {
   aviso('Empresa “' + nombre + '” guardada correctamente');
 });
 
+$('q').addEventListener('input', renderEmpresas);
+$('fEstatus').addEventListener('change', renderEmpresas);
 
 /* Confirmación antes de eliminar */
 let porEliminar = null;

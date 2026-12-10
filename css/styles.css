@@ -4,10 +4,19 @@ body { font-family: Arial, Helvetica, sans-serif; background: #EEF2F6; color: #1
 a { color: inherit; }
 .hidden { display: none !important; }
 
-/* Navegación superior */
-.topnav { background: #1B2A41; color: #fff; display: flex; gap: 26px; padding: 16px 26px; font-size: 15px; align-items: center; }
-.topnav b { color: #F2A541; margin-right: 20px; }
-.topnav a { text-decoration: none; color: #fff; }
+/* Navegación lateral */
+.app { display: flex; min-height: 100vh; }
+.side { width: 220px; flex-shrink: 0; background: #1B2A41; color: #C9D4E3; padding: 22px 0; }
+.logo { font-weight: bold; color: #fff; font-size: 20px; padding: 0 22px 26px; }
+.logo span { color: #F2A541; }
+.nav a { display: block; padding: 12px 22px; font-size: 15px; color: #C9D4E3; text-decoration: none; }
+.nav a:hover { background: #24395A; }
+.nav a.on { background: #2E8B8B; color: #fff; font-weight: bold; }
+.crumb { font-size: 13px; color: #6B7A90; margin-bottom: 6px; }
+.search { display: flex; gap: 10px; margin: 0 0 14px; }
+.search .field:first-child { max-width: 420px; }
+.search select.field { max-width: 200px; }
+.empty { color: #6B7A90; font-size: 14px; padding: 16px 10px 4px; }
 
 .main { flex: 1; padding: 26px 34px; position: relative; }
 .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }

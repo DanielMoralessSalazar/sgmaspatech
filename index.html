@@ -7,13 +7,17 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<header class="topnav">
-  <b>SGMASPATECH</b>
-  <a href="#panel">Inicio</a>
-  <a href="#empresas">Empresas</a>
-  <a href="#oportunidad">Oportunidades</a>
-</header>
-<main class="main solo">
+<div class="app">
+  <aside class="side">
+    <div class="logo">SGM<span>ASPATECH</span></div>
+    <nav class="nav" id="nav">
+      <a href="#panel" data-view="panel">Inicio</a>
+      <a href="#empresas" data-view="empresas">Empresas</a>
+      <a href="#oportunidad" data-view="oportunidad">Oportunidades</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="crumb" id="crumb"></div>
 
     <!-- ===== Pantalla 1: Panel ===== -->
     <section id="view-panel" class="view">
@@ -63,11 +67,21 @@
         </div>
       </form>
 
+      <div class="search">
+        <input id="q" class="field" placeholder="🔍 Buscar por nombre o ciudad…" autocomplete="off">
+        <select id="fEstatus" class="field">
+          <option value="">Estatus: Todos</option>
+          <option>Prospecto</option>
+          <option>En negociación</option>
+          <option>Cliente</option>
+        </select>
+      </div>
       <div class="card">
         <table>
           <thead><tr><th>Empresa</th><th>Ciudad</th><th>Estatus</th><th>Oportunidades</th><th>Acciones</th></tr></thead>
           <tbody id="tblEmpresas"></tbody>
         </table>
+        <p class="empty hidden" id="sinResultados">No hay empresas que coincidan con la búsqueda.</p>
       </div>
     </section>
 
@@ -125,6 +139,7 @@
       </div>
     </div>
   </main>
+</div>
 
 <script src="js/app.js"></script>
 </body>
