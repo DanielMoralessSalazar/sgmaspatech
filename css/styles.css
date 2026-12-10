@@ -57,3 +57,8 @@ label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 6px; 
 .msg.e { color: #C0392B; }
 .msg.e:empty { display: none; }
 .toast { position: fixed; right: 30px; bottom: 28px; background: #1F6E6E; color: #fff; padding: 14px 18px; border-radius: 8px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.2); z-index: 30; }
+/* Diálogo de confirmación */
+.overlay { position: fixed; inset: 0; background: rgba(27,42,65,.45); display: flex; align-items: center; justify-content: center; z-index: 40; }
+.modal { background: #fff; border-radius: 12px; padding: 26px; width: 440px; max-width: 92vw; }
+.modal h3 { font-size: 19px; margin-bottom: 10px; }
+.modal p { font-size: 14px; color: #44546A; margin-bottom: 20px; line-height: 1.4; }

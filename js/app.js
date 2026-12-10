@@ -88,7 +88,7 @@ function renderEmpresas() {
       <td>${esc(e.ciudad)}</td>
       <td><span class="tag ${TAG[e.estatus] || 't2'}">${esc(e.estatus)}</span></td>
       <td>${ops.filter(o => o.empresaId === e.id).length}</td>
-      <td><button class="btn red small" data-borrar="${e.id}">Borrar</button></td>
+      <td><button class="btn sec small" data-borrar="${e.id}">Eliminar</button></td>
     </tr>`).join('');
 }
 
@@ -104,7 +104,7 @@ $('btnCancelarEmpresa').addEventListener('click', () => {
 $('tblEmpresas').addEventListener('click', ev => {
   const b = ev.target.closest('[data-borrar]');
   if (!b) return;
-  eliminarEmpresa(Number(b.dataset.borrar));
+  pedirConfirmacion(Number(b.dataset.borrar));
 });
 
 function eliminarEmpresa(id) {
@@ -144,6 +144,30 @@ $('formEmpresa').addEventListener('submit', ev => {
   aviso('Empresa “' + nombre + '” guardada correctamente');
 });
 
+
+/* Confirmación antes de eliminar */
+let porEliminar = null;
+function pedirConfirmacion(id) {
+  const e = empresas.find(x => x.id === id);
+  if (!e) return;
+  const n = ops.filter(o => o.empresaId === id).length;
+  porEliminar = id;
+  $('modalTitulo').textContent = '¿Eliminar “' + e.nombre + '”?';
+  $('modalTexto').textContent = (n ? 'También se eliminarán sus ' + n + ' oportunidad(es). ' : '') + 'Esta acción no se puede deshacer.';
+  $('modal').classList.remove('hidden');
+  $('modalCancelar').focus();
+}
+function cerrarModal() {
+  porEliminar = null;
+  $('modal').classList.add('hidden');
+}
+$('modalCancelar').addEventListener('click', cerrarModal);
+$('modalConfirmar').addEventListener('click', () => {
+  const id = porEliminar;
+  cerrarModal();
+  if (id !== null) eliminarEmpresa(id);
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarModal(); });
 
 /* ---------- Pantalla 3: Nueva oportunidad ---------- */
 function prepararOportunidad() {
